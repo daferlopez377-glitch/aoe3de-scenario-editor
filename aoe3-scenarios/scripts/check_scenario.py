@@ -95,6 +95,14 @@ def check(path, cinematic=False):
     for t in triggers:
         if not t["activo"] and t["id"] not in fired:
             warnings.append(f"[{t['id']}] {t['nombre'].texto}: starts off and nothing fires it")
+    heroes = {str(u["ref"]) for u in ed.unidades_colocadas(raw) if "explorer" in u["nombre"].lower()}
+    watched = {v for t in triggers for c in t["condiciones"] if c["nombre"] == "Percent Damaged" for p in c["params"] if p["clave"] == "SrcObject" for v in values(p)}
+    for t in triggers:
+        for c in t["condiciones"]:
+            if c["nombre"] == "Is Dead":
+                only = {v for p in c["params"] if p["clave"] == "SrcObject" for v in values(p)} & heroes - watched
+                if only:
+                    warnings.append(f"[{t['id']}] {t['nombre'].texto}: explorer {sorted(only)} is knocked out, not killed; also check Percent Damaged >= 99")
     if modes["User Controls"] == {"false"}:
         errors.append("User Controls is switched off and never back on")
     if modes["Cinematic Mode"]:

@@ -1,6 +1,6 @@
 # Computer players
 
-Ask first: should this player have a real economy and army, or only do what triggers say? Notes come from tests with Age of the World's AI; other AIs may differ.
+Ask first: should this player have a real economy and army, or only do what triggers say? Most notes come from tests with Age of the World's AI. Moving armies with plans was also confirmed in the unmodded game. A new map from the editor already has an `AIStart` for each computer player.
 
 ## Make the AI start
 
@@ -19,6 +19,8 @@ s.trigger("Garrison_West", "2 Defence", [s.timer(5)], [
     s.eff("AI Create Defend Plan", SrcArmy=west, PlanName="West", Area=s.point(188, 311),
           EngageRange=50, EvaluationFrequency=5, GatherDistance=20, Priority=100)])
 ```
+
+`s.send(army, x, z, "West")` writes both.
 
 - End a plan with `AI Kill Plan` (`Player`, `PlanName`) before giving the next.
 - Spread defence: one army and one plan per area, or everyone gathers at the Town Center.

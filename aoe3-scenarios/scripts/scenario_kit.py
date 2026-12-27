@@ -215,6 +215,29 @@ class Scenario:
     def march(self, army, x, z, attack=True, run=False):
         return self.eff("Army Move", SrcArmy=army, DstPoint=self.point(x, z), EventID=-1, AttackMove=attack, Run=run, RunSpeed="1.0")
 
+    def send(self, army, x, z, plan, attack=True, reach=50, priority=100):
+        """Moves an army of a computer player and makes it stay: without the plan, its AI can cancel the move.
+        Use a new plan name each time, and end the previous plan first with stop_plan."""
+        return Group([self.march(army, x, z, attack=attack),
+                      self.eff("AI Create Defend Plan", SrcArmy=army, PlanName=plan, Area=self.point(x, z), EngageRange=reach,
+                               EvaluationFrequency=5, GatherDistance=20, Priority=priority)])
+
+    def stop_plan(self, player, plan):
+        return self.eff("AI Kill Plan", Player=player, PlanName=plan)
+
+    def diplomacy(self, a, b, status):
+        """status = Ally, Neutral or Enemy, in both directions."""
+        return Group([self.eff("Diplomacy", Player1=a, Status=status, Player2=b), self.eff("Diplomacy", Player1=b, Status=status, Player2=a)])
+
+    def lose_if_falls(self, ref, group, won="Won", lost="Lost", then=()):
+        """Defeat when a hero dies OR is knocked out: explorers and heroes fall unconscious, so Is Dead alone
+        never happens. Set both variables to 0 at the start, and `won` to 1 when the player wins."""
+        ids = []
+        for name, condition in (("Dead", self.cond("Is Dead", SrcObject=ref)), ("Down", self.cond("Percent Damaged", SrcObject=ref, Op=">=", Percent=99))):
+            ids.append(self.trigger(f"Lose_{ref}_{name}", group, [condition, self.var_is(won, 0), self.var_is(lost, 0)],
+                                    [self.set_var(lost, 1)] + list(then) + [self.eff("You Lose")], active=True))
+        return ids
+
     def clear_triggers(self, groups=None):
         """Removes every trigger (or only those in the named groups): regenerate on top of an edited map."""
         ids = {i for g in ed.grupos_de(self.raw) if groups is None or g["nombre"] in groups for i in g["ids"]}

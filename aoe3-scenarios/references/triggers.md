@@ -61,7 +61,9 @@ s.trigger("Storm_Loop", "4 Storm", [s.timer(7), s.var_is("Storm_Over", 0)], [...
 
 - `You Win` and `You Lose` end the game. `Set Player Won` and `Set Player Defeated` only mark the player.
 - Give each wave its own army and trigger. Announce it with a dialogue line or a flare.
-- For the attack to continue, move the army with `AttackMove`, and add an `AI Create Defend Plan` at the target if that player runs an AI.
+- For the attack to continue, move the army with `AttackMove`. If that player runs an AI, add an `AI Create Defend Plan` at the target: `s.send` does both. [game]
+- Explorers and other heroes are knocked out instead of dying, so `Is Dead` may never be true. Also check `Percent Damaged` `>=` 99, or use `s.lose_if_falls(ref, group)`. [game]
+- Countdown: `Counter:Add Timer` (`Start` 180, `Stop` 0) shows the clock; a separate trigger with the same `Timer` decides the victory. [game]
 - Turn the defeat trigger on from the first moment it can happen, and set a variable so victory cannot also run.
 
 ## 8. Ships
