@@ -23,7 +23,7 @@ Reply in the user's language. In-game text goes in the language they choose for 
 | `inspect_scenario.py MAP [--units] [--proto NAME] [--triggers]` | See players, units, armies, camera tracks, objectives and triggers |
 | `scenario_kit.py` | The library your generator imports |
 | `example_generator.py` | A small complete mission to copy from |
-| `check_scenario.py MAP [--cinematic]` | Finds the mistakes that break scenarios. Run it on every file you deliver |
+| `check_scenario.py MAP [PREVIOUS] [--cinematic]` | Finds the mistakes that break scenarios. Run it on every file you deliver. With the previous version, it also lists which triggers changed |
 | `clean_catalogs.py MAP REFERENCE OUTDIR` | Before publishing: removes civilizations of mods the players may not have |
 | `trigger_library.json` | 188 effects and conditions with byte templates, plus 58 for reference only. Search it for exact names and parameters |
 | `aoe3_scenario_editor.py` | The core that reads and writes the format (comments in Spanish). `probar MAP` runs its self-tests |
@@ -81,13 +81,15 @@ s.trigger("Start", "1 Intro", [s.timer(0)], [s.fire(wave)], active=True)
 s.save("Siege v4.age3Yscn")
 ```
 
+The kit keeps new triggers in memory and writes them in one go, so a mission with hundreds of triggers is built in seconds. Do not call `ed.agregar_entrada` and similar functions in a loop: each call rereads the whole file.
+
 Create triggers from last to first, because each one needs the id of the one it fires. Put every trigger in a named, numbered group so the user can follow it in the editor.
 
 If the user made triggers of their own, do not call `clear_triggers()` on everything: pass only the groups you generated, and tell them what you removed.
 
 ### 5. Check
 
-Run `check_scenario.py` on the saved file and fix every error; explain any warning you leave. Then go over what it cannot see:
+Run `check_scenario.py` on the saved file and fix every error; explain any warning you leave. For a correction, pass the previous version too and confirm that only what was asked has changed. Then go over what it cannot see:
 
 - Every route leads to an ending, even if someone dies, gets stuck or the player goes ahead of the story.
 - Land troops go to land and ships to water (`s.is_water(x, z)`), away from the map edge.
@@ -100,7 +102,7 @@ New version number, short name, never over the original. Say in a few lines what
 
 ### 7. Fix
 
-Start again from their latest save. Ask what they saw on screen, look at `troubleshooting.md`, and ask for `Trigger\trigtemp.xs` from their AoE3 user folder: it is the exact code the game ran. Propose one concrete test at a time. To review an ending without playing the whole mission, deliver a separate file with `TEST` in its name.
+Start again from their latest save, whatever its name: people also retouch the map in test files. Ask what they saw on screen, look at `troubleshooting.md`, and ask for `Trigger\trigtemp.xs` from their AoE3 user folder: it is the exact code the game ran. Propose one concrete test at a time. To polish a scene or an ending, deliver a short separate file with `TEST` in its name that jumps straight to it: one active trigger prepares the situation and fires the scene, and the normal start is left off. Build the numbered version from the same generator once the scene is approved.
 
 ## Five rules that prevent most failures
 

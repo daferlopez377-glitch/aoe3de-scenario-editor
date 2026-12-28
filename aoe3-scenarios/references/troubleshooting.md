@@ -24,6 +24,8 @@ Useful places in `Games\Age of Empires 3 DE\`: `<user id>\Trigger\trigtemp.xs` (
 | No minimap or unit menus | `Cinematic Mode` | `User Controls` off and on |
 | "SUPER LONG DESCRIPTION" | Objective revealed as control returns | Reveal it 1 s later |
 | Dialogue box stays on screen | Boxes have no duration | `s.close_dialog()` |
+| The camera ignores a cut | A camera track is still running | Make the track shorter than the time until the cut |
+| Enemies die before reaching the heroes | A timed `Kill` | Wait for the fight; see `cinematics.md` |
 | Black screen at the start | The camera looks at unexplored land | `Render Fog/Black Map` with `Fog` and `Black` false, and back to true later |
 | `Overlay Text` is not visible | Cinematic mode was already on | Show the text first |
 | Pink and black portrait | The image path does not exist | `resources/art/units/<file>.png`, with `/` |

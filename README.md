@@ -52,13 +52,13 @@ Please send only your own work, or work you have permission to share. You remain
 
 ```
 python inspect_scenario.py "My map.age3Yscn" --units
-python check_scenario.py "My map.age3Yscn"
+python check_scenario.py "My map v2.age3Yscn" "My map.age3Yscn"
 python example_generator.py "My map.age3Yscn" "My map v2.age3Yscn" HERO_REF
 ```
 
 ## Limits
 
-- It does not create terrain, place units or create camera tracks: do that in the game's editor.
+- It does not create terrain, place units or create camera tracks: do that in the game's editor. It can reshape a camera track you made.
 - Scenarios in the old format must be opened and saved once in the DE editor.
 - The format is not officially documented. Keep a backup, and always test in the game.
 

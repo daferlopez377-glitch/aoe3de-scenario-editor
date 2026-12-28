@@ -83,6 +83,7 @@ s.trigger("Storm_Loop", "4 Storm", [s.timer(7), s.var_is("Storm_Over", 0)], [...
 - `Modify Protounit`: `Field` 0 = hit points, 1 = speed, 4 = build time; `Delta` is added. Only affects this game. [data]
 - `Modify Protounit Action`: `Field` 0 = range, 2 = damage. [data]
 - `Set Tech Status`: `TechID` is the **position** of the technology in the tech tree file, counted from 0, not its dbid. `Status` 0 locked, 1 available, 2 active. Mods shift these positions. [game]
+- Animals that belong to nature do not attack. For dangerous bears or wolves, create them for an enemy player and use `Unit Work` on the target. [game]
 - Neutral players cannot be attacked; set `Diplomacy` in both directions. [game]
 
 ## 11. XS inside a parameter

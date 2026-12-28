@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Checks a finished scenario for the mistakes that usually break it in the game.
 
-Usage: python check_scenario.py MAP.age3Yscn [--cinematic]
+Usage: python check_scenario.py MAP.age3Yscn [PREVIOUS.age3Yscn] [--cinematic]
+  PREVIOUS      an earlier version: also lists which triggers changed, to confirm nothing else did
   --cinematic   the scenario is a trailer/cutscene, so Cinematic Mode is allowed (if it is also turned off)
 Exit code 1 if there are errors. It cannot check real paths, balance, cameras or looks: only playing can.
 """
@@ -103,6 +104,35 @@ def check(path, cinematic=False):
                 only = {v for p in c["params"] if p["clave"] == "SrcObject" for v in values(p)} & heroes - watched
                 if only:
                     warnings.append(f"[{t['id']}] {t['nombre'].texto}: explorer {sorted(only)} is knocked out, not killed; also check Percent Damaged >= 99")
+    def effects(name):
+        return [(t, {p["clave"]: values(p) for p in e["params"]}) for t in triggers for e in t["efectos"] if e["nombre"] == name]
+    # triggers that point to each other but are never reached from an active one
+    todo, reached = [t["id"] for t in triggers if t["activo"]], set()
+    while todo:
+        i = todo.pop()
+        if i in reached:
+            continue
+        reached.add(i)
+        for e in by_id[i]["efectos"]:
+            if LINKS.get(e["nombre"].lower(), True):
+                todo += [int(v) for p in e["params"] if p["clave"] in ("EventID", "Event") for v in values(p) if v.isdigit() and int(v) in by_id]
+    for t in triggers:
+        if t["id"] in fired and t["id"] not in reached:
+            warnings.append(f"[{t['id']}] {t['nombre'].texto}: only fired by triggers that never run")
+    written = {par["QVName"][0] for name in ("Quest Var Set", "Quest Var Modify") for _t, par in effects(name)}
+    for t in triggers:
+        for c in t["condiciones"]:
+            if c["nombre"] == "Quest Var Check":
+                par = {p["clave"]: values(p) for p in c["params"]}
+                if par["QuestVar"][0] not in written:
+                    warnings.append(f"[{t['id']}] {t['nombre'].texto}: variable {par['QuestVar'][0]} is checked but never set, so it is always 0")
+    tracks = {x["nombre"] for x in ed.seguimientos_camara(raw)}
+    for t, par in effects("Camera Track"):
+        if par["TrackName"][0] not in tracks:
+            errors.append(f"[{t['id']}] {t['nombre'].texto}: camera track '{par['TrackName'][0]}' does not exist")
+    fog = {par["Fog"][0] for _t, par in effects("Render Fog/Black Map")}
+    if fog == {"false"} and not cinematic:
+        warnings.append("the fog of war is switched off and never back on")
     if modes["User Controls"] == {"false"}:
         errors.append("User Controls is switched off and never back on")
     if modes["Cinematic Mode"]:
@@ -128,9 +158,28 @@ def check(path, cinematic=False):
     return errors, warnings
 
 
+def contents(path):
+    """{trigger name: its conditions and effects}, with links written as names so that ids do not matter."""
+    triggers = ed.leer_triggers(ed.leer_escenario(path))["triggers"]
+    names = {str(t["id"]): t["nombre"].texto for t in triggers}
+    out = {}
+    for t in triggers:
+        out[t["nombre"].texto] = [bool(t["activo"])] + [
+            (e["nombre"], [(p["clave"], [names.get(v, v) if p["clave"] in ("EventID", "Event") else v for v in values(p)]) for p in e["params"]])
+            for e in t["condiciones"] + t["efectos"]]
+    return out
+
+
+def compare(old, new):
+    a, b = contents(old), contents(new)
+    print("changed:", ", ".join(n for n in b if n in a and a[n] != b[n]) or "none")
+    print("new:    ", ", ".join(n for n in b if n not in a) or "none")
+    print("removed:", ", ".join(n for n in a if n not in b) or "none")
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if len(args) != 1:
+    if len(args) not in (1, 2):
         print(__doc__)
         return 2
     errors, warnings = check(args[0], "--cinematic" in sys.argv)
@@ -138,6 +187,9 @@ def main():
         print("warning:", w)
     for e in errors:
         print("ERROR:  ", e)
+    if len(args) == 2:
+        print()
+        compare(args[1], args[0])
     print(f"\n{len(errors)} errors, {len(warnings)} warnings")
     return 1 if errors else 0
 
